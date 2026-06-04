@@ -11,23 +11,11 @@ visitor's browser, so the file does not need to be uploaded to a backend.
 - Save the result as a downloaded PDF
 - Use the browser save picker in browsers that support it
 
-## What is local-only
-
-The Windows launcher uses `start_pdf_retter.py` to add local desktop features:
-
-- Native Windows file picker
-- Save a highlighted copy beside the original file
-- Open the containing folder after saving
-
-Those features are intentionally unavailable on an ordinary public website
-because browsers cannot freely read or write files on a user's computer.
-
 ## Simple static hosting
 
-Upload these files to any static host:
+Upload or publish this folder to any static host:
 
-- `index.html`
-- `simple-pdf-highlights.html` (optional backup copy)
+- `web/`
 
 Recommended hosts:
 
@@ -43,14 +31,16 @@ No build command is needed.
 1. Create a new Netlify site.
 2. Deploy this folder.
 3. Leave build command empty.
-4. Set publish directory to `.`.
+4. Set publish directory to `web`.
 
 ## GitHub Pages
 
 1. Push this folder to a GitHub repository.
 2. Go to Settings -> Pages.
-3. Choose the branch and root folder.
-4. Open the published Pages URL.
+3. Choose the branch and `/web` folder if available for your Pages source.
+4. If GitHub Pages only offers the repository root or `/docs`, copy `web/index.html`
+   into `docs/index.html` or use Netlify instead.
+5. Open the published Pages URL.
 
 ## Privacy note
 
