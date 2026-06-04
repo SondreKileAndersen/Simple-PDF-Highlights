@@ -4,7 +4,9 @@ Browser-based PDF highlighting tool.
 
 ## Project structure
 
-- `web/index.html` - the app
+- `web/index.html` - page structure
+- `web/styles.css` - app styling
+- `web/app.js` - app logic
 - `netlify.toml` - Netlify deploy config
 - `DEPLOY_ON_WEB.md` - hosting notes
 
@@ -13,6 +15,8 @@ Browser-based PDF highlighting tool.
 Edit the app in:
 
 - `web/index.html`
+- `web/styles.css`
+- `web/app.js`
 
 For quick local testing, open this file in a browser:
 

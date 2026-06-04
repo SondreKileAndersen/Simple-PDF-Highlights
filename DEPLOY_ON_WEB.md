@@ -17,6 +17,12 @@ Upload or publish this folder to any static host:
 
 - `web/`
 
+The web app is split into:
+
+- `web/index.html`
+- `web/styles.css`
+- `web/app.js`
+
 Recommended hosts:
 
 - Netlify
