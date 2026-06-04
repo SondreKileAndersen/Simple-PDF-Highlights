@@ -21,7 +21,7 @@ The web app is split into:
 
 - `web/index.html`
 - `web/styles.css`
-- `web/app.js`
+- `web/js/*.js`
 
 Recommended hosts:
 
