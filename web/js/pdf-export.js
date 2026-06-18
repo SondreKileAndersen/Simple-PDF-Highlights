@@ -21,9 +21,10 @@ async function saveAnnotatedPdf() {
       const pageIndex = annotation.pageNumber - 1;
       const page = pages[pageIndex];
       if (!page || annotation.kind === "comment") continue;
-      const color = COLORS[annotation.colorKey].rgb;
+      const color = getHighlightRgb(annotation.colorKey);
+      const opacity = getHighlightOpacity(annotation.colorKey);
       try {
-        addHighlightAnnotation({ PDFName, PDFArray, PDFHexString, PDFNumber, pdfDoc, page, annotation, color });
+        addHighlightAnnotation({ PDFName, PDFArray, PDFHexString, PDFNumber, pdfDoc, page, annotation, color, opacity });
       } catch (highlightError) {
         console.warn("Could not add a real PDF highlight, using flat fallback:", highlightError);
         const { rgb } = PDFLib;
@@ -34,7 +35,7 @@ async function saveAnnotatedPdf() {
             width: rect.width,
             height: rect.height,
             color: rgb(color[0], color[1], color[2]),
-            opacity: 0.14
+            opacity
           });
         }
       }
@@ -132,7 +133,7 @@ function normalizePdfAnnotationRefId(value) {
   return text;
 }
 
-function addHighlightAnnotation({ PDFName, PDFArray, PDFHexString, PDFNumber, pdfDoc, page, annotation, color }) {
+function addHighlightAnnotation({ PDFName, PDFArray, PDFHexString, PDFNumber, pdfDoc, page, annotation, color, opacity }) {
   const bounds = getAnnotationPdfBounds(annotation);
   const padding = 1.5;
   const rect = [
@@ -160,7 +161,7 @@ function addHighlightAnnotation({ PDFName, PDFArray, PDFHexString, PDFNumber, pd
     Subj: PDFHexString.fromText(annotation.comment ? "Comment" : "Highlight"),
     NM: PDFHexString.fromText(annotation.id),
     C: color,
-    CA: PDFNumber.of(0.16),
+    CA: PDFNumber.of(opacity),
     F: 4
   });
 

@@ -1,16 +1,19 @@
 ﻿    :root {
-      --bg: #f4f5f7;
+      --bg: #ffffff;
       --panel: #ffffff;
       --line: #d8dde6;
-      --text: #1f2937;
-      --muted: #64748b;
-      --accent: #1d4ed8;
+      --text: #4b4b5d;
+      --muted: #4b4b5d;
+      --accent: #4b4b5d;
       --green: rgba(125, 235, 155, 0.14);
       --yellow: rgba(255, 232, 92, 0.16);
       --red: rgba(255, 128, 128, 0.14);
       --green-solid: rgb(125, 235, 155);
       --yellow-solid: rgb(255, 232, 92);
       --red-solid: rgb(255, 128, 128);
+      --highlight-popup-width: 200px;
+      --highlight-popup-max-width: 400px;
+      --highlight-color-square-size: 40px;
     }
 
     * {
@@ -25,7 +28,7 @@
       margin: 0;
       min-height: 100vh;
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       color: var(--text);
       background: var(--bg);
@@ -34,21 +37,36 @@
     header {
       position: sticky;
       top: 0;
+      align-self: flex-start;
       z-index: 50;
       display: flex;
-      flex-wrap: wrap;
-      gap: 0.7rem;
-      align-items: center;
-      padding: 0.75rem 1rem;
+      flex: 0 0 98px;
+      flex-direction: column;
+      gap: 1rem;
+      align-items: stretch;
+      height: 100vh;
+      padding: 0.9rem 0.75rem;
       background: var(--panel);
-      border-bottom: 1px solid var(--line);
-      box-shadow: 0 1px 10px rgba(15, 23, 42, 0.08);
+      border-right: 1px solid var(--line);
+      box-shadow: 1px 0 10px rgba(15, 23, 42, 0.08);
+      overflow-y: auto;
     }
 
     h1 {
-      margin: 0 0.5rem 0 0;
-      font-size: 1.05rem;
-      white-space: nowrap;
+      margin: 0 0 0.4rem;
+    }
+
+    .brandLogo img {
+      display: block;
+      width: 100%;
+      max-width: 54px;
+      height: auto;
+      margin: 0 auto;
+    }
+
+    header button {
+      width: 100%;
+      text-align: center;
     }
 
     button,
@@ -57,8 +75,7 @@
       border-radius: 0.55rem;
       background: #fff;
       color: var(--text);
-      padding: 0.48rem 0.72rem;
-      font: inherit;
+      padding: 0.4rem 0.2rem;
       cursor: pointer;
       line-height: 1.2;
     }
@@ -70,8 +87,63 @@
     }
 
     button:disabled {
-      opacity: 0.45;
       cursor: not-allowed;
+    }
+
+    .iconButton {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      margin-inline: auto;
+      padding: 0;
+      border-radius: 0.55rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .iconButton svg,
+    .iconButton img {
+      width: 23px;
+      height: 23px;
+      pointer-events: none;
+    }
+
+    #settingsBtn img {
+      width: 26px;
+      height: 26px;
+    }
+
+    #uploadBtn img {
+      width: 28px;
+      height: 28px;
+    }
+
+    #downloadBtn img {
+      width: 45px;
+      height: 45px;
+    }
+
+    #settingsBtn[aria-expanded="true"] {
+      background: #f8fafc;
+    }
+
+    #uploadBtn,
+    #downloadBtn,
+    #settingsBtn {
+      border-color: transparent;
+      background: transparent;
+    }
+
+    #uploadBtn:hover,
+    #downloadBtn:hover,
+    #settingsBtn:hover {
+      border-color: transparent;
+      background: #f8fafc;
+    }
+
+    #downloadBtn {
+      margin-bottom: -0.65rem;
     }
 
     .primary {
@@ -82,8 +154,8 @@
     }
 
     .primary:hover {
-      background: #1e40af;
-      border-color: #1e40af;
+      background: #5e5e5e;
+      border-color: #676767;
     }
 
     input[type="file"] {
@@ -91,7 +163,70 @@
     }
 
     .spacer {
+      display: block;
       flex: 1 1 auto;
+      min-height: 1rem;
+    }
+
+    .instantMarkerControl {
+      display: grid;
+      justify-items: center;
+      gap: 0.45rem;
+    }
+
+    .instantMarkerLabel {
+      display: grid;
+      justify-items: center;
+      color: var(--text);
+      font-size: 0.68rem;
+      font-weight: 700;
+      line-height: 1.05;
+      text-align: center;
+    }
+
+    .instantMarkerSwitch {
+      position: relative;
+      display: inline-flex;
+      width: 42px;
+      height: 24px;
+      cursor: pointer;
+    }
+
+    .instantMarkerSwitch input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .instantMarkerSwitch span {
+      width: 100%;
+      height: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      background: #e5e7eb;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .instantMarkerSwitch span::before {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+      transition: transform 0.18s ease;
+    }
+
+    .instantMarkerSwitch input:checked+span {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+
+    .instantMarkerSwitch input:checked+span::before {
+      transform: translateX(18px);
     }
 
     .toggle {
@@ -105,14 +240,17 @@
 
     #status {
       color: var(--muted);
-      font-size: 0.92rem;
-      min-width: 12rem;
+      font-size: 0.78rem;
+      line-height: 1.3;
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
 
     main {
       display: grid;
       place-items: center;
       flex: 1 1 auto;
+      min-width: 0;
       width: 100%;
       padding: 1rem;
       max-width: 1600px;
@@ -128,9 +266,9 @@
       max-width: 300px;
       width: 100%;
       margin: 0 auto;
-      border: 1.5px dashed #cbd5e1;
+      border: 1.5px dashed #cfcfd4;
       border-radius: 0.7rem;
-      background: #eef2f7;
+      background: #f6f7f9;
       padding: 0.55rem 0.75rem;
       overflow-x: auto;
       transition: border-color 0.15s, background 0.15s;
@@ -143,7 +281,7 @@
 
     #dropZone.dragover {
       border-color: var(--accent);
-      background: #e0ecff;
+      background: hsl(217, 100%, 94%);
     }
 
     #dropZone.hasPdf {
@@ -192,7 +330,6 @@
       flex-direction: column;
       align-items: center;
       gap: 1rem;
-      isolation: isolate;
     }
 
     #viewer.precisionMode .textLayer {
@@ -234,6 +371,15 @@
       background: #fff;
     }
 
+    .page .pdfPageSvg {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: #fff;
+      overflow: visible;
+    }
+
     .textLayer {
       position: absolute;
       inset: 0;
@@ -245,7 +391,7 @@
       text-size-adjust: none;
       -webkit-text-size-adjust: none;
       forced-color-adjust: none;
-      user-select: text;
+      user-select: none;
     }
 
     .textLayer>span,
@@ -255,6 +401,17 @@
       white-space: pre;
       cursor: text;
       transform-origin: 0% 0%;
+      user-select: none;
+    }
+
+    .page.usesTextlessVisual .textLayer {
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .page.usesTextlessVisual .textLayer>span {
+      color: #111827;
+      pointer-events: none;
     }
 
     .textLayer ::selection {
@@ -272,7 +429,6 @@
     .selectionPreview {
       position: absolute;
       border-radius: 2px;
-      mix-blend-mode: multiply;
     }
 
     .mark {
@@ -303,7 +459,7 @@
 
     .selectionPreview {
       z-index: 5;
-      background: rgba(59, 130, 246, 0.22);
+      background: rgba(59, 130, 246, 0.18);
       outline: 1px solid rgba(37, 99, 235, 0.36);
     }
 
@@ -444,12 +600,317 @@
     #popup {
       position: fixed;
       z-index: 100;
-      width: min(280px, calc(100vw - 2rem));
+      width: min(var(--highlight-popup-width), calc(100vw - 2rem));
+      max-width: min(var(--highlight-popup-max-width), calc(100vw - 2rem));
       background: #fff;
       border: 1px solid var(--line);
       border-radius: 0.8rem;
       box-shadow: 0 16px 40px rgba(15, 23, 42, 0.24);
       padding: 0.75rem;
+    }
+
+    #settingsPanel {
+      position: fixed;
+      left: 118px;
+      bottom: 1rem;
+      z-index: 130;
+      width: 165px;
+      min-height: 208px;
+      padding: 2.05rem 2rem 0.7rem 1.6rem;
+      border: 1px solid rgba(216, 221, 230, 0.72);
+      border-radius: 0.55rem;
+      background: #fff;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.2);
+      color: var(--text);
+    }
+
+    #settingsPanel[hidden] {
+      display: none;
+    }
+
+    .settingsOpacityLabel {
+      position: absolute;
+      top: 0.62rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.68rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .settingsRows {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      gap: 0.52rem;
+      justify-items: start;
+    }
+
+    .settingsColorRow {
+      position: relative;
+      display: grid;
+      grid-template-columns: 43px 43px;
+      align-items: center;
+      min-height: 28px;
+      padding-left: 0.22rem;
+    }
+
+    .settingsColorGroup {
+      position: relative;
+      display: grid;
+      align-items: center;
+      width: 48px;
+      min-height: 28px;
+    }
+
+    .settingsColorInput {
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .settingsColorInput::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    .settingsColorInput::-webkit-color-swatch {
+      border: 0;
+      border-radius: 50%;
+    }
+
+    .settingsColorInput::-moz-color-swatch {
+      border: 0;
+      border-radius: 50%;
+    }
+
+    .settingsDeleteColor {
+      position: absolute;
+      left: -1.18rem;
+      top: 50%;
+      display: grid;
+      place-items: center;
+      width: 17px;
+      height: 17px;
+      padding: 0;
+      border: 1px solid #dc2626;
+      border-radius: 50%;
+      background: #fff;
+      color: #dc2626;
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1;
+      transform: translateY(-50%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.12s;
+    }
+
+    .settingsColorRow:hover .settingsDeleteColor {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .settingsOpacityInput {
+      width: 40px;
+      height: 26px;
+      border: 1px solid #d7dde8;
+      border-radius: 0.4rem;
+      padding: 0.14rem 0.24rem;
+      color: #000;
+      font: inherit;
+      font-size: 0.9rem;
+      line-height: 1;
+      text-align: center;
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='16' viewBox='0 0 24 16'%3E%3Cpath d='M2 8 9 3v10L2 8Z' fill='%234b4b5d'/%3E%3Cpath d='m22 8-7-5v10l7-5Z' fill='%234b4b5d'/%3E%3C/svg%3E") 12 8, ew-resize;
+      user-select: none;
+    }
+
+    .settingsOpacityInput:focus {
+      cursor: text;
+      user-select: text;
+    }
+
+    .settingsOpacityInput.isDraggingValue,
+    .settingsOpacityInput.isDraggingValue:focus {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='16' viewBox='0 0 24 16'%3E%3Cpath d='M2 8 9 3v10L2 8Z' fill='%234b4b5d'/%3E%3Cpath d='m22 8-7-5v10l7-5Z' fill='%234b4b5d'/%3E%3C/svg%3E") 12 8, ew-resize;
+      user-select: none;
+    }
+
+    .settingsValueSlot {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 43px;
+      min-height: 28px;
+    }
+
+    .settingsGlobalOpacityInput {
+      position: relative;
+      z-index: 2;
+    }
+
+    .settingsAddButton {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      margin: 0.52rem 0 0 0.22rem;
+      padding: 0;
+      border: 1px solid #4b4b5d;
+      border-radius: 50%;
+      background: #fff;
+      color: #4b4b5d;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .settingsLinkButton {
+      position: absolute;
+      z-index: 2;
+      top: 50%;
+      right: 0.65rem;
+      transform: translateY(-50%);
+      display: grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+    }
+
+    .settingsLinkButton img {
+      width: 26px;
+      height: 26px;
+      pointer-events: none;
+    }
+
+    .settingsLinkButton:hover {
+      filter: brightness(0.80);
+    }
+
+    .settingsLinkButton[aria-pressed="false"]:hover {
+      filter: brightness(0.95);
+    }
+
+    .settingsConnector {
+      position: absolute;
+      z-index: 1;
+      width: 24px;
+      height: 0;
+      pointer-events: none;
+    }
+
+    .settingsConnector[hidden] {
+      display: none;
+    }
+
+    .settingsConnectorPart {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      border-right: 2px solid #d8dee9;
+      pointer-events: none;
+    }
+
+    .settingsConnectorPart.top {
+      border-top: 2px solid #d8dee9;
+      border-radius: 0 9px 0 0;
+    }
+
+    .settingsConnectorPart.bottom {
+      border-bottom: 2px solid #d8dee9;
+      border-radius: 0 0 9px 0;
+    }
+
+    #settingsConnector>.settingsConnectorPart {
+      left: 8px;
+      width: calc(100% - 8px);
+    }
+
+    .settingsValueSlot .settingsRowConnector {
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .settingsValueSlot .settingsConnectorPart {
+      left: calc(50% - 19px);
+      width: 19px;
+    }
+
+    .settingsValueSlot .settingsConnectorPart.top {
+      top: 50%;
+      height: var(--settings-connector-top-height, 50%);
+    }
+
+    .settingsValueSlot .settingsConnectorPart.bottom {
+      top: calc(50% - var(--settings-connector-bottom-height, 50%));
+      height: var(--settings-connector-bottom-height, 50%);
+    }
+
+    .colorDeleteDialog {
+      position: absolute;
+      left: calc(100% + 0.65rem);
+      bottom: 0;
+      width: 245px;
+      padding: 0.75rem;
+      border: 1px solid var(--line);
+      border-radius: 0.55rem;
+      background: #fff;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18);
+    }
+
+    .colorDeleteDialog[hidden] {
+      display: none;
+    }
+
+    .colorDeleteDialog p,
+    .reassignBlock span {
+      margin: 0 0 0.55rem;
+      font-size: 0.82rem;
+      line-height: 1.3;
+    }
+
+    .colorDeleteDialog .smallButton {
+      width: 100%;
+      margin-top: 0.45rem;
+    }
+
+    .reassignBlock {
+      margin-top: 0.65rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--line);
+    }
+
+    .reassignColorChoices {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin: 0.45rem 0;
+    }
+
+    .reassignColorChoice {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border: 2px solid transparent;
+      border-radius: 50%;
+      font-size: 0;
+    }
+
+    .reassignColorChoice[aria-selected="true"] {
+      border-color: #4b4b5d;
+      box-shadow: 0 0 0 3px #fff inset;
     }
 
     #popup[hidden] {
@@ -458,23 +919,31 @@
 
     #popup textarea {
       width: 100%;
-      min-height: 72px;
-      resize: vertical;
+      min-height: 38px;
+      height: 38px;
+      max-height: 150px;
+      resize: none;
+      overflow-y: hidden;
       border: 1px solid var(--line);
       border-radius: 0.55rem;
       padding: 0.55rem;
       font: inherit;
-      margin-bottom: 0.65rem;
+      font-size: 0.9rem;
+      line-height: 1.25;
+      margin-top: 0.65rem;
     }
 
     .colorGrid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.5rem;
+      grid-template-columns: repeat(3, var(--highlight-color-square-size));
+      gap: 0.25rem;
+      justify-content: start;
+      justify-items: stretch;
     }
 
     .colorButton {
-      height: 38px;
+      aspect-ratio: 1;
+      width: var(--highlight-color-square-size);
       border: 1px solid rgba(15, 23, 42, 0.18);
       color: transparent;
       font-size: 0;
@@ -501,34 +970,49 @@
 
 
     .zoomControl {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
+      display: grid;
+      justify-items: center;
+      gap: 0.3rem;
       color: var(--muted);
-      font-size: 0.9rem;
-      white-space: nowrap;
+      font-size: 0.72rem;
     }
 
-    #zoomSlider {
-      width: 140px;
+    .zoomButton {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 999px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1;
     }
 
-    #zoomValue {
-      min-width: 3.2rem;
-      text-align: right;
+    .zoomReadout {
+      display: grid;
+      justify-items: center;
+      gap: 0.12rem;
+      min-width: 48px;
       color: var(--text);
     }
 
-    .versionBadge {
-      display: inline-flex;
-      align-items: center;
-      padding: 0.15rem 0.45rem;
-      border-radius: 999px;
-      background: #e2e8f0;
-      color: #475569;
-      font-size: 0.75rem;
-      font-weight: 700;
-      margin-left: -0.3rem;
+    #zoomSlider {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      border: 0;
+      clip: rect(0 0 0 0);
+      overflow: hidden;
+    }
+
+    #zoomValue {
+      min-width: 42px;
+      text-align: center;
+      color: var(--text);
+      font-size: 0.72rem;
     }
 
     #deleteFloating {
@@ -638,10 +1122,6 @@
       .pageComments {
         width: min(280px, 100%);
         min-height: 0;
-      }
-
-      header {
-        align-items: stretch;
       }
 
       #status {

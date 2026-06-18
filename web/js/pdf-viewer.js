@@ -6,10 +6,12 @@ async function initialiseLocalServerCheck() {
   } catch (_error) {
     localServerAvailable = false;
   }
-  if (localServerAvailable) {
-    openPdfBtn.title = "Open a PDF with the local file picker so the highlighted copy can be saved beside the original.";
-  } else {
-    openPdfBtn.title = "Open a PDF in the browser. Saving will use browser download.";
+  if (openPdfBtn) {
+    if (localServerAvailable) {
+      openPdfBtn.title = "Open a PDF with the local file picker so the highlighted copy can be saved beside the original.";
+    } else {
+      openPdfBtn.title = "Open a PDF in the browser. Saving will use browser download.";
+    }
   }
 }
 
@@ -268,7 +270,6 @@ async function renderAllPages(options = {}) {
 async function renderPage(pageNumber) {
   const page = await pdfDocument.getPage(pageNumber);
   const viewport = page.getViewport({ scale: currentScale });
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
   const pageWrap = document.createElement("div");
   pageWrap.className = "pageWrap";
@@ -280,23 +281,7 @@ async function renderPage(pageNumber) {
   pageEl.style.width = `${viewport.width}px`;
   pageEl.style.height = `${viewport.height}px`;
 
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.floor(viewport.width * dpr);
-  canvas.height = Math.floor(viewport.height * dpr);
-  canvas.style.width = `${viewport.width}px`;
-  canvas.style.height = `${viewport.height}px`;
-  pageEl.appendChild(canvas);
-
-  const context = canvas.getContext("2d", { alpha: false });
-  context.save();
-  context.setTransform(1, 0, 0, 1, 0, 0);
-  context.fillStyle = "#ffffff";
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  context.restore();
-  context.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const renderOptions = { canvasContext: context, viewport, background: "#ffffff" };
-  if (pdfjsLib.AnnotationMode) renderOptions.annotationMode = pdfjsLib.AnnotationMode.DISABLE;
-  await page.render(renderOptions).promise;
+  await renderPageVisual(page, viewport, pageEl);
 
   const textLayer = document.createElement("div");
   textLayer.className = "textLayer";
@@ -326,4 +311,106 @@ async function renderPage(pageNumber) {
     textDivs: []
   });
   await renderTask.promise;
+}
+
+async function renderPageVisual(page, viewport, pageEl) {
+  if (pdfjsLib.SVGGraphics) {
+    try {
+      const operatorListOptions = {};
+      if (pdfjsLib.AnnotationMode) operatorListOptions.annotationMode = pdfjsLib.AnnotationMode.DISABLE;
+      const operatorList = await page.getOperatorList(operatorListOptions);
+      const textlessOperatorList = filterTextOperators(operatorList);
+      const svgGraphics = new pdfjsLib.SVGGraphics(page.commonObjs, page.objs);
+      svgGraphics.embedFonts = true;
+      const svg = await svgGraphics.getSVG(textlessOperatorList, viewport);
+      svg.classList.add("pdfPageSvg");
+      svg.setAttribute("aria-hidden", "true");
+      svg.style.width = `${viewport.width}px`;
+      svg.style.height = `${viewport.height}px`;
+      pageEl.appendChild(svg);
+      pageEl.classList.add("usesTextlessVisual");
+      return;
+    } catch (error) {
+      console.warn("PDF.js SVG rendering failed; falling back to canvas.", error);
+    }
+  }
+
+  await renderPageCanvas(page, viewport, pageEl);
+}
+
+function filterTextOperators(operatorList) {
+  const ops = pdfjsLib.OPS || {};
+  const beginText = ops.beginText;
+  const endText = ops.endText;
+  const textOperators = new Set([
+    ops.beginText,
+    ops.endText,
+    ops.setCharSpacing,
+    ops.setWordSpacing,
+    ops.setHScale,
+    ops.setLeading,
+    ops.setFont,
+    ops.setTextRenderingMode,
+    ops.setTextRise,
+    ops.moveText,
+    ops.setLeadingMoveText,
+    ops.setTextMatrix,
+    ops.nextLine,
+    ops.showText,
+    ops.showSpacedText,
+    ops.nextLineShowText,
+    ops.nextLineSetSpacingShowText,
+    ops.paintChar,
+    ops.paintCharWithCache
+  ].filter((value) => Number.isFinite(value)));
+
+  const fnArray = [];
+  const argsArray = [];
+  let inTextBlock = false;
+
+  for (let index = 0; index < operatorList.fnArray.length; index += 1) {
+    const fn = operatorList.fnArray[index];
+
+    if (fn === beginText) {
+      inTextBlock = true;
+      continue;
+    }
+
+    if (fn === endText) {
+      inTextBlock = false;
+      continue;
+    }
+
+    if (inTextBlock || textOperators.has(fn)) continue;
+
+    fnArray.push(fn);
+    argsArray.push(operatorList.argsArray[index]);
+  }
+
+  return {
+    fnArray,
+    argsArray,
+    lastChunk: operatorList.lastChunk
+  };
+}
+
+async function renderPageCanvas(page, viewport, pageEl) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 4);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.floor(viewport.width * dpr);
+  canvas.height = Math.floor(viewport.height * dpr);
+  canvas.style.width = `${viewport.width}px`;
+  canvas.style.height = `${viewport.height}px`;
+  pageEl.appendChild(canvas);
+
+  const context = canvas.getContext("2d", { alpha: false });
+  context.save();
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.restore();
+  context.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const renderOptions = { canvasContext: context, viewport, background: "#ffffff" };
+  if (pdfjsLib.AnnotationMode) renderOptions.annotationMode = pdfjsLib.AnnotationMode.DISABLE;
+  await page.render(renderOptions).promise;
 }

@@ -10,21 +10,41 @@
 </head>
 <body>
   <header id="topBar">
-    <h1>Simple PDF highlights</h1>
-    <span class="versionBadge" title="Build version">v18</span>
-    <button id="openPdfBtn" type="button">Open PDF</button>
-    <input id="fileInput" type="file" accept="application/pdf,.pdf" />
-    
-    <button id="downloadBtn" class="primary" disabled>Save PDF</button>
+    <h1 class="brandLogo">
+      <img src="Media/Logo_Full.svg" alt="Simple PDF Highlights" />
+    </h1>
     <input id="includeSummary" type="checkbox" hidden />
     <input id="precisionMode" type="checkbox" hidden />
+    <input id="fileInput" type="file" accept="application/pdf,.pdf" />
     <span class="spacer"></span>
-    <span id="status">Open a PDF to start.</span>
-    <label id="zoomControl" class="zoomControl" title="Zoom">
-      <span>Zoom</span>
+    <div class="instantMarkerControl">
+      <div class="instantMarkerLabel">
+        <span>Instant</span>
+        <span>Marker</span>
+      </div>
+      <label class="instantMarkerSwitch" title="Instant Marker">
+        <input id="instantMarkerToggle" type="checkbox" />
+        <span aria-hidden="true"></span>
+      </label>
+    </div>
+    <span class="spacer"></span>
+    <button id="uploadBtn" class="iconButton uploadButton" type="button" title="Upload PDF" aria-label="Upload PDF">
+      <img src="Media/Upload.svg" alt="" aria-hidden="true" />
+    </button>
+    <button id="downloadBtn" class="iconButton" type="button" title="Save PDF" aria-label="Save PDF" disabled>
+        <img src="Media/Save_Full.svg" alt="" aria-hidden="true" />
+    </button>
+    <button id="settingsBtn" class="iconButton" type="button" title="Settings" aria-label="Settings" aria-expanded="false" aria-controls="settingsPanel">
+      <img src="Media/Settings.svg" alt="" aria-hidden="true" />
+    </button>
+    <div id="zoomControl" class="zoomControl" title="Zoom" aria-label="Zoom controls">
+      <button id="zoomInBtn" class="zoomButton" type="button" title="Zoom in" aria-label="Zoom in" disabled>+</button>
+      <div class="zoomReadout" aria-live="polite">
+        <span id="zoomValue">135%</span>
+      </div>
+      <button id="zoomOutBtn" class="zoomButton" type="button" title="Zoom out" aria-label="Zoom out" disabled>-</button>
       <input id="zoomSlider" type="range" min="70" max="260" step="5" value="135" disabled />
-      <span id="zoomValue">135%</span>
-    </label>
+    </div>
   </header>
 
   <main>
@@ -32,7 +52,7 @@
       <div id="emptyState">
         <div>
           <strong>Drop PDF here</strong><br />
-          or use Open PDF
+          or click to open
         </div>
       </div>
       <div id="viewer"></div>
@@ -40,13 +60,38 @@
 
   </main>
 
+  <div id="settingsPanel" hidden role="dialog" aria-label="Highlight settings">
+    <div class="settingsOpacityLabel">Opacity</div>
+    <div id="settingsRows" class="settingsRows"></div>
+    <div id="settingsConnector" class="settingsConnector" aria-hidden="true">
+      <span class="settingsConnectorPart top"></span>
+      <span class="settingsConnectorPart bottom"></span>
+    </div>
+    <button id="addColorBtn" class="settingsAddButton" type="button" title="Add color" aria-label="Add color">
+      +
+    </button>
+    <button id="opacityLinkBtn" class="settingsLinkButton" type="button" title="Use global opacity" aria-label="Use global opacity" aria-pressed="true">
+      <img src="Media/Chain_On.svg" alt="" aria-hidden="true" />
+    </button>
+    <div id="colorDeleteDialog" class="colorDeleteDialog" hidden role="dialog" aria-label="Delete color">
+      <p>Delete? There are existing highlights with this color.</p>
+      <button id="deleteColorAndHighlightsBtn" class="smallButton" type="button">Delete Color and highlights</button>
+      <div class="reassignBlock">
+        <span>Delete, and assign highlights to new color</span>
+        <div id="reassignColorChoices" class="reassignColorChoices"></div>
+        <button id="reassignColorBtn" class="smallButton" type="button">Apply</button>
+      </div>
+      <button id="cancelDeleteColorBtn" class="smallButton" type="button">Cancel</button>
+    </div>
+  </div>
+
   <div id="popup" hidden role="dialog" aria-label="Highlight text">
-    <textarea id="commentInput" placeholder="Comment..."></textarea>
     <div class="colorGrid">
       <button class="colorButton green" data-color="green" title="Light green" aria-label="Light green"></button>
       <button class="colorButton yellow" data-color="yellow" title="Light yellow" aria-label="Light yellow"></button>
       <button class="colorButton red" data-color="red" title="Light red" aria-label="Light red"></button>
     </div>
+    <textarea id="commentInput" placeholder="Comment..."></textarea>
     <div class="popupActions">
       <button id="saveCommentBtn" class="smallButton" hidden>Save comment</button>
       <button id="cancelPopup" class="smallButton">Cancel</button>
@@ -78,4 +123,3 @@
   <script src="js/bootstrap.js"></script>
 </body>
 </html>
-

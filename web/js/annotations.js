@@ -1,5 +1,6 @@
 function showPopup(clientX, clientY) {
   popup.hidden = false;
+  resizeCommentInput();
   ignoreOutsidePopupClickUntil = Date.now() + 900;
   const margin = 12;
   const width = popup.offsetWidth;
@@ -23,6 +24,7 @@ function hidePopup(options = {}) {
 
 function addAnnotation(colorKey) {
   if (!pendingSelection || !COLORS[colorKey]) return;
+  lastSelectedColorKey = colorKey;
   const comment = commentInput.value.trim();
   const idRoot = String(Date.now()) + "-" + Math.random().toString(36).slice(2);
   const newAnnotations = [];
@@ -54,12 +56,31 @@ function addAnnotation(colorKey) {
   showToast(comment ? "Highlight with comment added." : "Highlight added.");
 }
 
+function getLastSelectedColorKey() {
+  if (lastSelectedColorKey && COLORS[lastSelectedColorKey] && highlightSettings.colors[lastSelectedColorKey]) {
+    return lastSelectedColorKey;
+  }
+  const fallback = getActiveColorKeys()[0] || "yellow";
+  lastSelectedColorKey = fallback;
+  return fallback;
+}
+
+function finishPendingSelection(clientX, clientY) {
+  if (instantMarkerToggle && instantMarkerToggle.checked) {
+    commentInput.value = "";
+    addAnnotation(getLastSelectedColorKey());
+    return;
+  }
+  showPopup(clientX, clientY);
+}
+
 function openCommentPopupForAnnotation(annotationId, clientX, clientY) {
   const annotation = annotations.find((item) => item.id === annotationId);
   if (!annotation) return;
   pendingSelection = null;
   pendingExistingCommentAnnotationId = annotationId;
   commentInput.value = annotation.comment || "";
+  resizeCommentInput();
   popup.classList.add("commentOnly");
   saveCommentBtn.hidden = false;
   hideDeleteButton({ keepTarget: true });
@@ -100,13 +121,9 @@ function changeAnnotationColor(annotationId, colorKey) {
   if (!annotation || annotation.colorKey === colorKey) return;
 
   const before = { ...annotation, rects: annotation.rects.map((rect) => ({ ...rect })) };
+  lastSelectedColorKey = colorKey;
   annotation.colorKey = colorKey;
-  annotation.kind = annotation.kind || "highlight";
-
-  if (annotation.source === "existing" && annotation.existingRef) {
-    deletedExistingAnnotationRefs.add(normalizePdfAnnotationRefId(annotation.existingRef));
-    annotation.source = "new";
-  }
+  setAnnotationColorSourceChanged(annotation);
 
   const after = { ...annotation, rects: annotation.rects.map((rect) => ({ ...rect })) };
   actionHistory.push({ type: "update", id: annotation.id, before, after });
@@ -228,6 +245,7 @@ function redrawAnnotationLayer(pageNumber) {
         mark.style.top = `${top}px`;
         mark.style.width = `${width}px`;
         mark.style.height = `${height}px`;
+        mark.style.background = hexToRgbaString(getHighlightHex(annotation.colorKey), getHighlightOpacity(annotation.colorKey));
         mark.title = annotation.source === "existing" ? "Existing highlight. Click for actions." : "Click for actions";
         mark.addEventListener("click", (event) => {
           event.preventDefault();
@@ -259,6 +277,7 @@ function placePageComments(state, commentsToPlace) {
     bubble.className = `commentBubble ${COLORS[annotation.colorKey].css}`;
     bubble.dataset.annotationId = annotation.id;
     bubble.textContent = annotation.comment;
+    bubble.style.borderLeftColor = getHighlightHex(annotation.colorKey);
     bubble.title = "Click for actions";
     bubble.addEventListener("click", (event) => {
       event.preventDefault();
