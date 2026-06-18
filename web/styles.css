@@ -328,8 +328,10 @@
     #viewer {
       display: flex;
       flex-direction: column;
-      align-items: center;
+      align-items: flex-start;
       gap: 1rem;
+      width: max-content;
+      min-width: 100%;
     }
 
     #viewer.precisionMode .textLayer {
@@ -343,16 +345,16 @@
 
     .pageWrap {
       display: grid;
-      grid-template-columns: auto 280px;
+      grid-template-columns: auto minmax(0, 220px);
       gap: 12px;
       align-items: start;
-      justify-content: center;
+      justify-content: start;
     }
 
     .pageComments {
       position: relative;
       min-height: 100%;
-      width: 280px;
+      width: 220px;
       pointer-events: none;
     }
 
@@ -476,7 +478,7 @@
       position: absolute;
       z-index: 6;
       left: 0;
-      width: 260px;
+      width: 200px;
       min-height: 32px;
       max-height: 180px;
       overflow: auto;
